@@ -12,6 +12,8 @@
   --azul-principal: #1e3a8a;
   --azul-botao: #2563eb;
   --azul-botao-hover: #1d4ed8;
+  --cinza: #6b7280;
+  --cinza-escuro: #374151;
   --sombra: 0 0.25rem 1rem rgba(0, 0, 0, 0.1);
 }
 
@@ -166,14 +168,24 @@ button:hover {
   }
 }
 
-/* Responsividade */
-@media (max-width: 600px) {
-  .error-message {
-    font-size: 13px;
-    padding: 12px;
-  }
+/* Informações complementares */
+.weather-description {
+  font-size: 1rem;
+  color: var(--cinza-escuro);
+  margin-top: 2rem;
+  font-weight: 500;
+  text-align: center;
 }
 
+.date-time {
+  font-size: 0.9rem;
+  color: var(--cinza);
+  margin-bottom: 1rem;
+  text-align: center;
+  font-style: italic;
+}
+
+/* Responsividade */
 @media (max-width: 480px) {
   :root {
     font-size: 15px;
@@ -226,5 +238,22 @@ button:hover {
 
   .result h2 {
     font-size: 1rem;
+  }
+
+   .error-message {
+    font-size: 13px;
+    padding: 12px;
+  }
+    .error-message {
+    font-size: 13px;
+    padding: 12px;
+  }
+  
+  .weather-description {
+    font-size: 15px;
+  }
+  
+  .date-time {
+    font-size: 12px;
   }
 }
