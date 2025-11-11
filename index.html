@@ -1,27 +1,27 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
-        <!-- Servidores de Fontes do Google -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
- 
-    <!-- Fonte do Google - Poppins -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Previsão do Tempo</title>
-    <link rel="stylesheet" href="./assets/css/styles.css">
+<head>
+  <!-- Servidores de Fontes do Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Fonte do Google - Poppins -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Previsão do Tempo</title>
+  <link rel="stylesheet" href="./assets/css/styles.css">
 </head>
+
 <body>
   <div class="container">
     <!-- Cabeçalho -->
     <div class="search-card">
       <h1>Previsão do Tempo</h1>
       <form id="weatherForm">
-        <input type="text" id="cityInput" 
-        placeholder="Digite o nome da cidade" 
-        required>
+        <input type="text" id="cityInput" placeholder="Digite o nome da cidade" required>
         <button type="submit">Buscar</button>
       </form>
     </div>
@@ -32,8 +32,10 @@
       <div class="weather-card" id="weatherCard">
         <div class="temperature" id="temperature">--°</div>
         <div class="city" id="cityName">--</div>
+        <div class="weather-description">--</div>
+        <div class="date-time">--</div>
         <button>
-            <img src="./assets/img/casa.png" alt="Ícone" width="24" height="24">
+          <img src="./assets/img/casa.png" alt="Ícone" width="24" height="24">
         </button>
       </div>
     </div>
@@ -41,4 +43,5 @@
 
   <script src="./assets/js/scripts.js"></script>
 </body>
+
 </html>

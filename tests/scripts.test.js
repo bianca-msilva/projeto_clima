@@ -14,11 +14,13 @@ describe('Weather App - Testes Unitários', () => {
     // Limpa os mocks antes de cada teste
     fetch.mockClear();
   });
-
+  
+  // 🔹 Testes de sucesso com dados válidos
   describe('1. Nome de cidade válido retorna dados meteorológicos', () => {
     
     test('Deve retornar coordenadas válidas para uma cidade existente', async () => {
-      const mockCityResponse = {
+        // Simula resposta da API de geolocalização
+        const mockCityResponse = {
         results: [{
           latitude: -22.9068,
           longitude: -43.1729,
@@ -49,7 +51,8 @@ describe('Weather App - Testes Unitários', () => {
     });
 
     test('Deve retornar dados meteorológicos válidos', async () => {
-      const mockWeatherResponse = {
+        // Simula resposta da API de clima
+        const mockWeatherResponse = {
         current: {
           temperature_2m: 25.5,
           relative_humidity_2m: 70,

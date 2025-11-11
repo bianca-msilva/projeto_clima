@@ -6,6 +6,18 @@ const temperatureEl = document.getElementById('temperature');
 const cityNameEl = document.getElementById('cityName');
 const weatherCard = document.querySelector('.weather-card');
 
+/**
+ * Obtém as coordenadas geográficas de uma cidade.
+ *
+ * @async
+ * @function getCityCoordinates
+ * @param {string} cityName - Nome da cidade a ser buscada.
+ * @returns {Promise<Object>} Um objeto contendo latitude, longitude, nome, país e região administrativa.
+ * @throws {Error} Se a cidade não for encontrada, se houver erro de conexão ou falha na requisição.
+ * @example
+ * const city = await getCityCoordinates('São Paulo');
+ * console.log(city.latitude, city.longitude);
+ */
 // Busca coordenadas da cidade
 async function getCityCoordinates(cityName) {
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=pt&format=json`;
@@ -39,6 +51,19 @@ async function getCityCoordinates(cityName) {
   }
 }
 
+/**
+ * Obtém os dados climáticos atuais para uma localização.
+ *
+ * @async
+ * @function getWeatherData
+ * @param {number} latitude - Latitude da cidade.
+ * @param {number} longitude - Longitude da cidade.
+ * @returns {Promise<Object>} Um objeto contendo os dados climáticos atuais.
+ * @throws {Error} Se os dados estiverem incompletos, se houver erro de conexão ou falha na requisição.
+ * @example
+ * const weather = await getWeatherData(-23.55, -46.63);
+ * console.log(weather.current.temperature_2m);
+ */
 // Busca dados climáticos
 async function getWeatherData(latitude, longitude) {
   const params = 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day';
@@ -66,6 +91,16 @@ async function getWeatherData(latitude, longitude) {
   }
 }
 
+/**
+ * Retorna a descrição textual do código de condição climática.
+ *
+ * @function getWeatherDescription
+ * @param {number} code - Código numérico da condição climática.
+ * @returns {string} Descrição em português da condição climática.
+ * @example
+ * const description = getWeatherDescription(63);
+ * console.log(description); // "Chuva moderada"
+ */
 // Descrições do clima em português
 function getWeatherDescription(code) {
   const descriptions = {
@@ -81,6 +116,15 @@ function getWeatherDescription(code) {
   return descriptions[code] || 'Condição desconhecida';
 }
 
+/**
+ * Retorna a data e hora formatadas no padrão brasileiro.
+ *
+ * @function getFormattedDateTime
+ * @returns {string} Data e hora formatadas, ex: "Terça-feira, 11 de novembro de 2025 às 19:56".
+ * @example
+ * const dateTime = getFormattedDateTime();
+ * console.log(dateTime);
+ */
 // Formata data e hora
 function getFormattedDateTime() {
   const now = new Date();
@@ -97,17 +141,30 @@ function getFormattedDateTime() {
   return `${diaSemana}, ${dia} de ${mes} de ${ano} às ${horas}:${minutos}`;
 }
 
+/**
+ * Altera a cor de fundo da página conforme o horário do dia.
+ *
+ * @function
+ * @param {number} isDay - 1 se for dia, 0 se for noite.
+ * @example
+ * changeBackgroundByTime(1); // Aplica estilo de dia
+ */
 // Altera cor de fundo baseado no horário
 function changeBackgroundByTime(isDay) {
-  const body = document.body;
-  if (isDay === 1) {
-    body.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
-  } else {
-    body.style.background = 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)';
-  }
-  body.style.transition = 'background 1s ease';
+  document.body.classList.toggle('day', isDay === 1);
+  document.body.classList.toggle('night', isDay !== 1);
 }
 
+/**
+ * Exibe os dados climáticos na interface do usuário.
+ *
+ * @function displayWeather
+ * @param {Object} cityData - Dados da cidade (nome, país, região, latitude, longitude).
+ * @param {Object} weatherData - Dados climáticos obtidos da API.
+ * @returns {void}
+ * @example
+ * displayWeather({ name: 'São Paulo', country: 'Brasil' }, weatherData);
+ */
 // Exibe os dados na interface
 function displayWeather(cityData, weatherData) {
   const current = weatherData.current;
@@ -116,36 +173,35 @@ function displayWeather(cityData, weatherData) {
   temperatureEl.textContent = `${Math.round(current.temperature_2m)}°C`;
   
   // Atualiza nome da cidade
-  const locationText = cityData.admin1 
+  const locationText = cityData.admin1
     ? `${cityData.name}, ${cityData.admin1} - ${cityData.country}`
     : `${cityData.name} - ${cityData.country}`;
   cityNameEl.textContent = locationText;
-  
-  // Adiciona descrição do clima
-  let descEl = weatherCard.querySelector('.weather-description');
-  if (!descEl) {
-    descEl = document.createElement('div');
-    descEl.className = 'weather-description';
-    weatherCard.insertBefore(descEl, weatherCard.querySelector('button'));
-  }
+
+  // Atualiza descrição do clima
+  const descEl = document.querySelector('.weather-description');
   descEl.textContent = getWeatherDescription(current.weather_code);
-  
-  // Adiciona data e hora
-  let dateEl = weatherCard.querySelector('.date-time');
-  if (!dateEl) {
-    dateEl = document.createElement('div');
-    dateEl.className = 'date-time';
-    weatherCard.insertBefore(dateEl, weatherCard.querySelector('button'));
-  }
+
+  // Atualiza data e hora
+  const dateEl = document.querySelector('.date-time');
   dateEl.textContent = getFormattedDateTime();
-  
-  // Altera cor de fundo
+
+  // Altera cor de fundo (se quiser manter)
   changeBackgroundByTime(current.is_day);
-  
-  // Mostra resultado
+
+  // Exibe resultado
   result.classList.remove('hidden');
 }
 
+/**
+ * Exibe uma mensagem de erro na interface.
+ *
+ * @function showError
+ * @param {string} message - Texto da mensagem de erro a ser exibida.
+ * @returns {void}
+ * @example
+ * showError('Cidade não encontrada');
+ */
 // Exibe mensagem de erro
 function showError(message) {
   let errorDiv = document.querySelector('.error-message');
@@ -165,6 +221,14 @@ function showError(message) {
   }, 5000);
 }
 
+/**
+ * Limpa o formulário e oculta os resultados.
+ *
+ * @function resetForm
+ * @returns {void}
+ * @example
+ * resetForm();
+ */
 // Limpa formulário
 function resetForm() {
   cityInput.value = '';
@@ -172,6 +236,17 @@ function resetForm() {
   cityInput.focus();
 }
 
+/**
+ * Realiza a busca completa de dados climáticos com base no nome da cidade.
+ *
+ * @async
+ * @function searchWeather
+ * @param {string} cityName - Nome da cidade a ser pesquisada.
+ * @returns {Promise<void>}
+ * @throws {Error} Se a cidade estiver vazia ou ocorrer erro nas requisições.
+ * @example
+ * await searchWeather('Rio de Janeiro');
+ */
 // Busca clima principal
 async function searchWeather(cityName) {
   if (!cityName || cityName.trim() === '') {
@@ -188,13 +263,21 @@ async function searchWeather(cityName) {
   }
 }
 
-// Event listener do formulário
+// Event listener do formulário, capturando erros inesperados
 if (weatherForm) {
   weatherForm.addEventListener('submit', function(e) {
     e.preventDefault();
-    searchWeather(cityInput.value.trim());
+
+    try {
+      const city = cityInput.value.trim();
+      searchWeather(city);
+    } catch (error) {
+      console.error('Erro inesperado no envio do formulário:', error);
+      showError('Ocorreu um erro inesperado. Tente novamente.');
+    }
   });
 }
+
 
 // Event listener do botão home
 const homeButton = document.querySelector('.weather-card button');

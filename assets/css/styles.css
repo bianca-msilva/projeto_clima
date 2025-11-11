@@ -24,6 +24,15 @@ body {
     justify-content: center;
     align-items: center;
     padding: 2rem;
+    transition: background 1s ease;
+}
+
+.day {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.night {
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
 }
 
 .container {
