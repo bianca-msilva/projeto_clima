@@ -189,10 +189,12 @@ async function searchWeather(cityName) {
 }
 
 // Event listener do formulário
-weatherForm.addEventListener('submit', function(e) {
-  e.preventDefault();
-  searchWeather(cityInput.value.trim());
-});
+if (weatherForm) {
+  weatherForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    searchWeather(cityInput.value.trim());
+  });
+}
 
 // Event listener do botão home
 const homeButton = document.querySelector('.weather-card button');
@@ -202,3 +204,10 @@ if (homeButton) {
 
 // Foco automático no input
 window.addEventListener('load', () => cityInput.focus());
+
+module.exports = {
+  getCityCoordinates,
+  getWeatherData,
+  getWeatherDescription,
+  getFormattedDateTime
+};
