@@ -21,20 +21,20 @@ const weatherCard = document.querySelector('.weather-card');
 // Busca coordenadas da cidade
 async function getCityCoordinates(cityName) {
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=pt&format=json`;
-  
+
   try {
     const response = await fetch(url);
-    
+
     if (!response.ok) {
       throw new Error('Erro ao buscar coordenadas da cidade');
     }
-    
+
     const data = await response.json();
-    
+
     if (!data.results || data.results.length === 0) {
       throw new Error('Cidade não encontrada. Verifique o nome digitado.');
     }
-    
+
     const city = data.results[0];
     return {
       latitude: city.latitude,
@@ -68,20 +68,20 @@ async function getCityCoordinates(cityName) {
 async function getWeatherData(latitude, longitude) {
   const params = 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day';
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=${params}&timezone=auto`;
-  
+
   try {
     const response = await fetch(url);
-    
+
     if (!response.ok) {
       throw new Error('Erro ao buscar dados do clima');
     }
-    
+
     const data = await response.json();
-    
+
     if (!data.current || !data.current.temperature_2m) {
       throw new Error('Dados climáticos incompletos');
     }
-    
+
     return data;
   } catch (error) {
     if (error.name === 'TypeError') {
@@ -90,6 +90,105 @@ async function getWeatherData(latitude, longitude) {
     throw error;
   }
 }
+
+/**
+ * Obtém a previsão meteorológica para os próximos 5 dias.
+ *
+ * @async
+ * @function getForecastData
+ * @param {number} latitude - Latitude da cidade.
+ * @param {number} longitude - Longitude da cidade.
+ * @returns {Promise<Object>} Um objeto contendo as temperaturas máximas e mínimas diárias.
+ * @throws {Error} Se os dados estiverem incompletos ou se houver falha na requisição.
+ * @example
+ * const forecast = await getForecastData(-23.55, -46.63);
+ * console.log(forecast.daily.temperature_2m_max);
+ */
+async function getForecastData(latitude, longitude) {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&daily=temperature_2m_max,temperature_2m_min,weathercode&forecast_days=5&timezone=auto`;
+
+  try {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error('Erro ao buscar previsão do tempo');
+    }
+
+    const data = await response.json();
+
+    if (
+      !data.daily ||
+      !data.daily.time ||
+      !data.daily.temperature_2m_max ||
+      !data.daily.temperature_2m_min ||
+      !data.daily.weathercode
+    ) {
+      throw new Error('Dados da previsão incompletos');
+    }
+
+    return data;
+  } catch (error) {
+    if (error.name === 'TypeError') {
+      throw new Error('Erro de conexão. Verifique sua internet.');
+    }
+    throw error;
+  }
+}
+
+// 🔹 Exibe a previsão dos próximos 5 dias (corrigida e simplificada)
+function displayForecast(forecastData) {
+  const forecastContainer = document.querySelector('#forecast');
+  if (!forecastContainer) return;
+
+  forecastContainer.innerHTML = ''; // limpa antes
+
+  const { daily } = forecastData;
+
+  // Gera 5 blocos de previsão
+  daily.time.slice(0, 5).forEach((time, i) => {
+    const date = new Date(time);
+    const weekday = date.toLocaleDateString('pt-BR', { weekday: 'long' });
+    const formattedDate = date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
+
+    const weatherCode = daily.weathercode[i];
+    const iconUrl = getWeatherIcon(weatherCode);
+    const description = getWeatherDescription(weatherCode);
+
+    const maxTemp = Math.round(daily.temperature_2m_max[i]);
+    const minTemp = Math.round(daily.temperature_2m_min[i]);
+
+    const forecastHTML = `
+      <div class="forecast-day">
+        <div class="forecast-info">
+          <span class="forecast-day-name">${weekday.charAt(0).toUpperCase() + weekday.slice(1)}</span>
+          <span class="forecast-date">${formattedDate}</span>
+        </div>
+        <div class="forecast-icon-desc">
+          <img src="${iconUrl}" alt="${description}">
+          <span class="forecast-desc">${description}</span>
+        </div>
+        <div class="forecast-temps">
+          <span class="forecast-max">▲ ${maxTemp}°</span>
+          <span class="forecast-min">▼ ${minTemp}°</span>
+        </div>
+      </div>
+    `;
+
+    forecastContainer.insertAdjacentHTML('beforeend', forecastHTML);
+  });
+}
+
+
+function getWeatherIcon(code) {
+  if (code === 0) return 'https://cdn-icons-png.flaticon.com/512/1163/1163661.png'; // sol
+  if ([1, 2, 3].includes(code)) return 'https://cdn-icons-png.flaticon.com/512/414/414825.png'; // nublado
+  if ([45, 48].includes(code)) return 'https://cdn-icons-png.flaticon.com/512/4005/4005901.png'; // neblina
+  if ([51, 53, 55, 61, 63, 65].includes(code)) return 'https://cdn-icons-png.flaticon.com/512/1163/1163657.png'; // chuva
+  if ([71, 73, 75, 77].includes(code)) return 'https://cdn-icons-png.flaticon.com/512/642/642102.png'; // neve
+  if ([95, 96, 99].includes(code)) return 'https://cdn-icons-png.flaticon.com/512/1146/1146869.png'; // tempestade
+  return 'https://cdn-icons-png.flaticon.com/512/1163/1163661.png';
+}
+
 
 /**
  * Retorna a descrição textual do código de condição climática.
@@ -130,14 +229,14 @@ function getFormattedDateTime() {
   const now = new Date();
   const dias = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
   const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-  
+
   const diaSemana = dias[now.getDay()];
   const dia = now.getDate();
   const mes = meses[now.getMonth()];
   const ano = now.getFullYear();
   const horas = String(now.getHours()).padStart(2, '0');
   const minutos = String(now.getMinutes()).padStart(2, '0');
-  
+
   return `${diaSemana}, ${dia} de ${mes} de ${ano} às ${horas}:${minutos}`;
 }
 
@@ -168,10 +267,10 @@ function changeBackgroundByTime(isDay) {
 // Exibe os dados na interface
 function displayWeather(cityData, weatherData) {
   const current = weatherData.current;
-  
+
   // Atualiza temperatura
   temperatureEl.textContent = `${Math.round(current.temperature_2m)}°C`;
-  
+
   // Atualiza nome da cidade
   const locationText = cityData.admin1
     ? `${cityData.name}, ${cityData.admin1} - ${cityData.country}`
@@ -205,17 +304,17 @@ function displayWeather(cityData, weatherData) {
 // Exibe mensagem de erro
 function showError(message) {
   let errorDiv = document.querySelector('.error-message');
-  
+
   if (!errorDiv) {
     errorDiv = document.createElement('div');
     errorDiv.className = 'error-message';
     weatherForm.parentNode.appendChild(errorDiv);
   }
-  
+
   errorDiv.textContent = message;
   errorDiv.style.display = 'block';
   result.classList.add('hidden');
-  
+
   setTimeout(() => {
     errorDiv.style.display = 'none';
   }, 5000);
@@ -233,6 +332,8 @@ function showError(message) {
 function resetForm() {
   cityInput.value = '';
   result.classList.add('hidden');
+  const forecastSection = document.querySelector('#forecast-section');
+  if (forecastSection) forecastSection.classList.add('hidden'); 
   cityInput.focus();
 }
 
@@ -253,11 +354,19 @@ async function searchWeather(cityName) {
     showError('Por favor, digite o nome de uma cidade.');
     return;
   }
-  
+
   try {
     const cityData = await getCityCoordinates(cityName);
     const weatherData = await getWeatherData(cityData.latitude, cityData.longitude);
     displayWeather(cityData, weatherData);
+    // 🔹 NOVO: busca e exibe a previsão de 5 dias
+    const forecastData = await getForecastData(cityData.latitude, cityData.longitude);
+    displayForecast(forecastData);
+
+    // Exibe o bloco da previsão
+    const forecastSection = document.querySelector('#forecast-section');
+    if (forecastSection) forecastSection.classList.remove('hidden');
+
   } catch (error) {
     showError(error.message || 'Erro ao buscar informações do clima.');
   }
@@ -265,7 +374,7 @@ async function searchWeather(cityName) {
 
 // Event listener do formulário, capturando erros inesperados
 if (weatherForm) {
-  weatherForm.addEventListener('submit', function(e) {
+  weatherForm.addEventListener('submit', function (e) {
     e.preventDefault();
 
     try {
@@ -292,5 +401,6 @@ module.exports = {
   getCityCoordinates,
   getWeatherData,
   getWeatherDescription,
-  getFormattedDateTime
+  getFormattedDateTime,
+  getForecastData
 };
